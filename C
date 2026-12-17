@@ -1,3 +1,477 @@
-3 4 2
-2 1
-2 4
+
+// ===== 1. Opet pijuni – retci =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+char **stvori(int n, int m) {
+    char **a = (char **)malloc(n * sizeof *a);
+    if (!a) exit(1);
+    for (int i=0; i<n; i++) {
+        a[i] = (char *)malloc(m * sizeof *a[i]);
+        if (!a[i]) exit(1);
+    }
+    return a;
+}
+void ispisi(char **a, int n, int m) {
+    for (int i=0; i<n; i++) {
+        for (int j=0; j<m; j++)
+            putchar(a[i][j]);
+        putchar('\n');
+    }
+}
+
+int *broji(char **a, int n, int m) {
+    int *b = (int *)calloc(n, sizeof *b);
+    if (!b) exit(1);
+    for (int i=0; i<n; i++)
+        for (int j=0; j<m; j++)
+            if (a[i][j]=='P') b[i]++;
+    return b;
+}
+
+int main(void) {
+    int n,m,k,r,s;
+    scanf("%d%d%d",&n,&m,&k);
+    char **a = stvori(n,m);
+    for (int i=0; i<n; i++)
+        for (int j=0; j<m; j++) a[i][j]='.';
+    while (k--) {
+        scanf("%d%d",&r,&s);
+        a[r-1][s-1]='P';
+    }
+    ispisi(a,n,m);
+    int *b = broji(a,n,m);
+    printf("Broj pijuna po retcima:");
+    for (int i=0; i<n; i++) printf(" %d",b[i]);
+    free(b);
+
+    for (int i=0; i<n; i++) free(a[i]);
+    free(a);
+    return 0;
+}
+
+
+// ===== 2. Čitač histograma =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+char **stvori(int n, int m) {
+    char **a = (char **)malloc(n * sizeof *a);
+    if (!a) exit(1);
+    for (int i=0; i<n; i++) {
+        a[i] = (char *)malloc(m * sizeof *a[i]);
+        if (!a[i]) exit(1);
+    }
+    return a;
+}
+
+void histogram(char **a, int n, int m,
+               int *st, int *vis) {
+    *vis = -1;
+    for (int j=0; j<m; j++) {
+        int br=0;
+        for (int i=0; i<n; i++)
+            if (a[i][j]=='x') br++;
+        if (br > *vis) {
+            *vis=br;
+            *st=j+1;
+        }
+    }
+}
+
+int main(void) {
+    int n, m;
+    scanf("%d%d", &n, &m);
+    char **a = stvori(n,m);
+    for (int i=0; i<n; i++)
+        for (int j=0; j<m; j++)
+            scanf(" %c", &a[i][j]);
+
+    int s,v;
+    histogram(a,n,m,&s,&v);
+    printf("Najveca vrijednost (%d) je u stupcu %d.",v,s);
+
+    for (int i=0; i<n; i++) free(a[i]);
+    free(a);
+    return 0;
+}
+
+
+// ===== 3. Videoteka =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+char **stvori(int n, int m) {
+    char **a = (char **)malloc(n * sizeof *a);
+    if (!a) exit(1);
+    for (int i=0; i<n; i++) {
+        a[i] = (char *)malloc(m * sizeof *a[i]);
+        if (!a[i]) exit(1);
+    }
+    return a;
+}
+
+int pronadjiFilm(char **a, int n, int m,
+                 int *r, int *s) {
+    for (int i=n-1; i>=0; i--)
+        for (int j=0; j+2<m; j++)
+            if (a[i][j]=='N' && a[i][j+1]=='N'
+                && a[i][j+2]=='N') {
+                *r=i+1; *s=j+1;
+                return 1;
+            }
+    return 0;
+}
+
+int main(void) {
+    int n, m;
+    scanf("%d%d", &n, &m);
+    char **a = stvori(n,m);
+    for (int i=0; i<n; i++)
+        for (int j=0; j<m; j++)
+            scanf(" %c", &a[i][j]);
+
+    int r,s;
+    if (pronadjiFilm(a,n,m,&r,&s))
+        printf("Posudba filmova: [%d,%d], [%d,%d] i [%d,%d]",
+               r,s,r,s+1,r,s+2);
+    else printf("Sve smo skoro gledali :(");
+
+    for (int i=0; i<n; i++) free(a[i]);
+    free(a);
+    return 0;
+}
+
+
+// ===== 4. Snijeg u matrici =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+char **stvori(int n, int m) {
+    char **a = (char **)malloc(n * sizeof *a);
+    if (!a) exit(1);
+    for (int i=0; i<n; i++) {
+        a[i] = (char *)malloc(m * sizeof *a[i]);
+        if (!a[i]) exit(1);
+    }
+    return a;
+}
+void ispisi(char **a, int n, int m) {
+    for (int i=0; i<n; i++) {
+        for (int j=0; j<m; j++)
+            putchar(a[i][j]);
+        putchar('\n');
+    }
+}
+
+void napadaj(char **a, int n, int m) {
+    for (int j=0; j<m; j++) {
+        int i=0;
+        while (i<n && a[i][j]=='.') i++;
+        if (i>0) a[i-1][j]='*';
+    }
+}
+
+int main(void) {
+    int n, m, k;
+    scanf("%d%d%d", &n, &m, &k);
+    char **a = stvori(n,m);
+    for (int i=0; i<n; i++)
+        for (int j=0; j<m; j++)
+            scanf(" %c", &a[i][j]);
+
+    for (int t=0; t<k; t++) napadaj(a,n,m);
+    ispisi(a,n,m);
+
+    for (int i=0; i<n; i++) free(a[i]);
+    free(a);
+    return 0;
+}
+
+
+// ===== 5. Matrica i četiri funkcije =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+void upisi(int n, int **a) {
+    for (int i=0; i<n; i++)
+        for (int j=0; j<n; j++)
+            scanf("%d",&a[i][j]);
+}
+void ispisi(int n, int **a) {
+    for (int i=0; i<n; i++) {
+        for (int j=0; j<n; j++)
+            printf("%d%c",a[i][j],j==n-1?'\n':' ');
+    }
+}
+int zbroji(int n, int **a) {
+    int z=0;
+    for (int i=0; i<n; i++)
+        if (a[i][i]%2==0) z+=a[i][i];
+    return z;
+}
+int *najmanji(int n, int **a) {
+    int *p=&a[0][0];
+    for (int i=0; i<n; i++)
+        for (int j=0; j<n; j++)
+            if (a[i][j]<*p) p=&a[i][j];
+    return p;
+}
+int main(void) {
+    int n;
+    if (scanf("%d",&n)!=1 || n<=0) return 1;
+    int **matrica = (int **)malloc(n * sizeof *matrica);
+    if (!matrica) return 1;
+    for (int i=0; i<n; i++) {
+        matrica[i]=(int *)malloc(n * sizeof *matrica[i]);
+        if (!matrica[i]) exit(1);
+    }
+    upisi(n,matrica);
+    ispisi(n,matrica);
+    printf("Zbroj parnih elemenata glavne dijagonale je %d.\n",
+           zbroji(n,matrica));
+    int *p=najmanji(n,matrica);
+    printf("Najmanji element matrice je %d.",*p);
+    for (int i=0; i<n; i++) free(matrica[i]);
+    free(matrica);
+    return 0;
+}
+
+
+// ===== 6. Connect 4 =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+char **stvori(int n, int m) {
+    char **a = (char **)malloc(n * sizeof *a);
+    if (!a) exit(1);
+    for (int i=0; i<n; i++) {
+        a[i] = (char *)malloc(m * sizeof *a[i]);
+        if (!a[i]) exit(1);
+    }
+    return a;
+}
+
+int ima4(char **a, int n, int m, char znak) {
+    int di[]={0,1,1,1}, dj[]={1,0,1,-1};
+    for (int i=0; i<n; i++)
+      for (int j=0; j<m; j++) {
+        if (a[i][j]!=znak) continue;
+        for (int d=0; d<4; d++) {
+            int u=di[d], v=dj[d];
+            int r=i+3*u, s=j+3*v;
+            if (r<0 || r>=n || s<0 || s>=m)
+                continue;
+            if (a[i+u][j+v]==znak &&
+                a[i+2*u][j+2*v]==znak &&
+                a[r][s]==znak) return 1;
+        }
+      }
+    return 0;
+}
+
+int main(void) {
+    int n, m;
+    scanf("%d%d", &n, &m);
+    char **a = stvori(n,m);
+    for (int i=0; i<n; i++)
+        for (int j=0; j<m; j++)
+            scanf(" %c", &a[i][j]);
+
+    int x=ima4(a,n,m,'x'), o=ima4(a,n,m,'o');
+    if (x && o) puts("Nemoguca situacija");
+    else if (x || o) printf("Pobjednik: %c",x?'x':'o');
+    else puts("Nema pobjednika");
+
+    for (int i=0; i<n; i++) free(a[i]);
+    free(a);
+    return 0;
+}
+
+
+// ===== 7. Tetris 1 =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+char **stvori(int n, int m) {
+    char **a = (char **)malloc(n * sizeof *a);
+    if (!a) exit(1);
+    for (int i=0; i<n; i++) {
+        a[i] = (char *)malloc(m * sizeof *a[i]);
+        if (!a[i]) exit(1);
+    }
+    return a;
+}
+void ispisi(char **a, int n, int m) {
+    for (int i=0; i<n; i++) {
+        for (int j=0; j<m; j++)
+            putchar(a[i][j]);
+        putchar('\n');
+    }
+}
+
+int spusti(char **a, int n, int m) {
+    int j=1, i=0;
+    while (j+1<m && !(a[0][j-1]=='#' &&
+           a[0][j]=='#' && a[0][j+1]=='#' &&
+           n>1 && a[1][j]=='#')) j++;
+    if (j+1>=m) return 0;
+    a[0][j-1]=a[0][j]=a[0][j+1]=a[1][j]='.';
+    while (i+2<n && a[i+1][j-1]=='.' &&
+           a[i+1][j+1]=='.' && a[i+2][j]=='.')
+        i++;
+    a[i][j-1]=a[i][j]=a[i][j+1]=a[i+1][j]='#';
+    return a[i+1][j-1]=='#' && a[i+1][j+1]=='#'
+        && (i+2==n || a[i+2][j]=='#');
+}
+
+int main(void) {
+    int n, m;
+    scanf("%d%d", &n, &m);
+    char **a = stvori(n,m);
+    for (int i=0; i<n; i++)
+        for (int j=0; j<m; j++)
+            scanf(" %c", &a[i][j]);
+
+    int ok=spusti(a,n,m);
+    ispisi(a,n,m);
+    puts(ok ? "DA" : "NE");
+
+    for (int i=0; i<n; i++) free(a[i]);
+    free(a);
+    return 0;
+}
+
+
+// ===== 8. Sortirnica 1 =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n, redaka=0, **a=NULL;
+    int br[50]={0}, kap[50]={0};
+    scanf("%d",&n);
+    for (int i=0; i<n; i++) {
+        int k,t;
+        scanf("%d%d",&k,&t);
+        if (k>redaka) {
+            int **p=(int **)realloc(a,k*sizeof *a);
+            if (!p) exit(1);
+            a=p;
+            while (redaka<k) a[redaka++]=NULL;
+        }
+        int r=k-1;
+        if (br[r]==kap[r]) {
+            int *p=(int *)realloc(a[r],(kap[r]+5)*sizeof *p);
+            if (!p) exit(1);
+            a[r]=p;
+            kap[r]+=5;
+        }
+        a[r][br[r]++]=t;
+    }
+    if (redaka>0) {
+        int r=0;
+        for (int i=1; i<redaka; i++)
+            if (br[i]>br[r]) r=i;
+        printf("Redak %d ima najvise paketa (%d).\n",
+               r+1,br[r]);
+        for (int j=0; j<kap[r]; j++) {
+            if (j) putchar(' ');
+            if (j<br[r]) printf("%d",a[r][j]);
+            else putchar('_');
+        }
+    }
+    for (int i=0; i<redaka; i++) free(a[i]);
+    free(a);
+    return 0;
+}
+
+
+// ===== 9. Patsov =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+char **stvori(int n, int m) {
+    char **a = (char **)malloc(n * sizeof *a);
+    if (!a) exit(1);
+    for (int i=0; i<n; i++) {
+        a[i] = (char *)malloc(m * sizeof *a[i]);
+        if (!a[i]) exit(1);
+    }
+    return a;
+}
+void ispisi(char **a, int n, int m) {
+    for (int i=0; i<n; i++) {
+        for (int j=0; j<m; j++)
+            putchar(a[i][j]);
+        putchar('\n');
+    }
+}
+
+int unutra(int i,int j,int n,int m) {
+    return i>=0 && i<n && j>=0 && j<m;
+}
+int hrana(char **a,int n,int m,int i,int j,
+          int u,int v) {
+    for (int k=1; ; k++) {
+        i+=u; j+=v;
+        if (!unutra(i,j,n,m) || a[i][j]=='x')
+            return 1000;
+        if (a[i][j]=='h') return k;
+    }
+}
+int korak(char **a,int n,int m,int *r,int *s,int *d) {
+    int u[]={0,1,0,-1}, v[]={1,0,-1,0};
+    int i=*r, j=*s, p=*d;
+    int x=i+u[p], y=j+v[p];
+    if (!unutra(x,y,n,m) || a[x][y]=='x') {
+        int l=(p+3)%4, des=(p+1)%4;
+        int L=hrana(a,n,m,i,j,u[l],v[l]);
+        int D=hrana(a,n,m,i,j,u[des],v[des]);
+        p=(L<D)?l:des;
+        x=i+u[p]; y=j+v[p];
+        if (!unutra(x,y,n,m) || a[x][y]=='x') {
+            a[i][j]='*';
+            return 0;
+        }
+    }
+    a[i][j]=(p!=*d)?'+':(p%2?'|':'-');
+    *r=x; *s=y; *d=p;
+    if (a[x][y]!='.') {
+        a[x][y]='*';
+        return 0;
+    }
+    return 1;
+}
+
+int main(void) {
+    int n, m;
+    scanf("%d%d", &n, &m);
+    char **a = stvori(n,m);
+    for (int i=0; i<n; i++)
+        for (int j=0; j<m; j++)
+            scanf(" %c", &a[i][j]);
+
+    int r=0, s=0, d=0;
+    if (n>2 && m>2 && a[0][0]=='x') {
+        r=1;
+        s=1;
+    }
+    while (korak(a,n,m,&r,&s,&d)) {}
+    ispisi(a,n,m);
+
+    for (int i=0; i<n; i++) free(a[i]);
+    free(a);
+    return 0;
+}
+
+
